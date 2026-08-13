@@ -4,6 +4,11 @@
 
 A Splunk-based AI threat hunting agent powered by any OpenAI-compatible LLM. It automatically searches threat intelligence, extracts IOC/TTP, generates and executes SPL queries, and produces hunting reports.
 
+<img width="1314" height="835" alt="image" src="https://github.com/user-attachments/assets/15af5078-3a78-47d8-8212-4af001bf7827" />
+<img width="857" height="835" alt="image" src="https://github.com/user-attachments/assets/0f63629d-a72f-427f-a53c-c47968c28555" />
+<img width="855" height="835" alt="image" src="https://github.com/user-attachments/assets/9dccc08d-a4ed-4d9d-98a0-cbb9d0da8872" />
+
+
 ## Features
 
 - 🎯 **Smart Hunting** — Keyword-driven and free-roam modes (AI picks trending threats)
