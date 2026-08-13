@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}新建狩猎 - THagent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🎯 新建威胁狩猎</h1>
+</div>
+
+<form class="hunt-form" action="{{ url_for('hunting.create_hunt') }}" method="POST">
+    <!-- Mode Selection -->
+    <div class="form-section">
+        <h2 class="section-title">狩猎模式</h2>
+        <div class="mode-selector">
+            <label class="mode-option selected" data-mode="keyword">
+                <input type="radio" name="mode" value="keyword" checked>
+                <div class="mode-content">
+                    <span class="mode-icon">🔍</span>
+                    <span class="mode-name">指定关键词</span>
+                    <span class="mode-desc">输入CVE编号、威胁组织、恶意软件等</span>
+                </div>
+            </label>
+            <label class="mode-option" data-mode="random">
+                <input type="radio" name="mode" value="random">
+                <div class="mode-content">
+                    <span class="mode-icon">🎲</span>
+                    <span class="mode-name">自由狩猎</span>
+                    <span class="mode-desc">让AI自动选择当前热门威胁进行狩猎</span>
+                </div>
+            </label>
+        </div>
+    </div>
+
+    <!-- Keywords -->
+    <div class="form-section" id="keywords-section">
+        <h2 class="section-title">狩猎关键词</h2>
+        <div class="keyword-input-group">
+            <input type="text" name="keywords" class="form-input" placeholder="例如：APT29, CVE-2024-xxxxx, LockBit, Exchange RCE" autocomplete="off">
+        </div>
+        <div class="keyword-suggestions">
+            <span class="suggestion-label">快速选择：</span>
+            <button type="button" class="suggestion-tag" onclick="setKeyword('APT29')">APT29</button>
+            <button type="button" class="suggestion-tag" onclick="setKeyword('LockBit')">LockBit</button>
+            <button type="button" class="suggestion-tag" onclick="setKeyword('Exchange RCE')">Exchange RCE</button>
+            <button type="button" class="suggestion-tag" onclick="setKeyword('近期勒索软件活动')">勒索软件</button>
+            <button type="button" class="suggestion-tag" onclick="setKeyword('Cobalt Strike')">Cobalt Strike</button>
+            <button type="button" class="suggestion-tag" onclick="setKeyword('Log4Shell CVE-2021-44228')">Log4Shell</button>
+        </div>
+    </div>
+
+    <!-- SPL Execution Mode -->
+    <div class="form-section">
+        <h2 class="section-title">SPL 执行模式</h2>
+        <div class="mode-selector">
+            <label class="mode-option selected" data-spl-mode="manual">
+                <input type="radio" name="spl_mode" value="manual" checked>
+                <div class="mode-content">
+                    <span class="mode-icon">👤</span>
+                    <span class="mode-name">人工确认</span>
+                    <span class="mode-desc">生成SPL后需人工确认再执行</span>
+                </div>
+            </label>
+            <label class="mode-option" data-spl-mode="auto">
+                <input type="radio" name="spl_mode" value="auto">
+                <div class="mode-content">
+                    <span class="mode-icon">⚡</span>
+                    <span class="mode-name">自动执行</span>
+                    <span class="mode-desc">生成SPL后自动执行所有查询</span>
+                </div>
+            </label>
+        </div>
+    </div>
+
+    <!-- Options -->
+    <div class="form-section">
+        <h2 class="section-title">可选配置</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">时间范围</label>
+                <select name="time_range" class="form-select">
+                    <option value="1h">最近 1 小时</option>
+                    <option value="6h">最近 6 小时</option>
+                    <option value="24h">最近 24 小时</option>
+                    <option value="7d" selected>最近 7 天</option>
+                    <option value="30d">最近 30 天</option>
+                    <option value="90d">最近 90 天</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Splunk Index</label>
+                <input type="text" name="splunk_index" class="form-input" placeholder="留空使用默认 index" value="">
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-large">
+            🚀 开始狩猎
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function setKeyword(kw) {
+    document.querySelector('input[name="keywords"]').value = kw;
+    // Switch to keyword mode
+    document.querySelector('input[name="mode"][value="keyword"]').checked = true;
+    updateModeUI();
+}
+
+// Mode selector UI
+document.querySelectorAll('.mode-option').forEach(opt => {
+    opt.addEventListener('click', function() {
+        const name = this.querySelector('input').name;
+        document.querySelectorAll(`.mode-option input[name="${name}"]`).forEach(inp => {
+            inp.closest('.mode-option').classList.remove('selected');
+        });
+        this.classList.add('selected');
+        this.querySelector('input').checked = true;
+        updateModeUI();
+    });
+});
+
+function updateModeUI() {
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    const kwSection = document.getElementById('keywords-section');
+    if (mode === 'random') {
+        kwSection.style.opacity = '0.4';
+        kwSection.style.pointerEvents = 'none';
+    } else {
+        kwSection.style.opacity = '1';
+        kwSection.style.pointerEvents = 'auto';
+    }
+}
+updateModeUI();
+</script>
+{% endblock %}

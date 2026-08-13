@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}项目列表 - THagent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 狩猎项目</h1>
+    <a href="{{ url_for('hunting.new_hunt') }}" class="btn btn-primary">+ 新建狩猎</a>
+</div>
+
+{% if projects %}
+<div class="project-grid">
+    {% for project in projects %}
+    <div class="project-card" onclick="window.location='{{ url_for('projects.project_detail', project_id=project.id) }}'">
+        <div class="project-card-header">
+            <h3 class="project-title">{{ project.title }}</h3>
+            <span class="status-badge status-{{ project.status }}">
+                {% if project.status == 'created' %}待执行
+                {% elif project.status == 'running' %}<span class="pulse"></span>执行中
+                {% elif project.status == 'waiting_approval' %}⏳ 等待审批
+                {% elif project.status == 'stopped' %}⏹️ 已停止
+                {% elif project.status == 'completed' %}已完成
+                {% elif project.status == 'failed' %}失败
+                {% endif %}
+            </span>
+        </div>
+        <div class="project-card-body">
+            <div class="project-meta">
+                <span class="meta-item">
+                    <span class="meta-label">关键词</span>
+                    <span class="meta-value">{{ project.keywords[:60] }}{% if project.keywords|length > 60 %}...{% endif %}</span>
+                </span>
+                <span class="meta-item">
+                    <span class="meta-label">模式</span>
+                    <span class="meta-value">{% if project.mode == 'random' %}🎲 自由狩猎{% else %}🔍 关键词狩猎{% endif %}</span>
+                </span>
+                <span class="meta-item">
+                    <span class="meta-label">时间范围</span>
+                    <span class="meta-value">{{ project.time_range }}</span>
+                </span>
+            </div>
+        </div>
+        <div class="project-card-footer">
+            <span class="project-time">创建: {{ project.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            <span class="project-time">更新: {{ project.updated_at.strftime('%Y-%m-%d %H:%M') }}</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🎯</div>
+    <h3>暂无狩猎项目</h3>
+    <p>点击右上角"新建狩猎"开始你的第一次威胁狩猎</p>
+    <a href="{{ url_for('hunting.new_hunt') }}" class="btn btn-primary">开始狩猎</a>
+</div>
+{% endif %}
+{% endblock %}

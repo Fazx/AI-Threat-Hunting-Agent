@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}系统设置 - THagent{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>⚙️ 系统设置</h1>
+</div>
+
+<form class="settings-form" action="{{ url_for('settings.save_settings') }}" method="POST">
+    <!-- Splunk Configuration -->
+    <div class="section-card">
+        <h2 class="section-card-title">💾 Splunk 连接配置</h2>
+        <div class="form-group">
+            <label class="form-label">Splunk API 地址</label>
+            <input type="text" name="splunk_url" class="form-input" placeholder="https://splunk.example.com:8089" value="{{ settings.get('splunk_url', '') }}">
+            <span class="form-hint">包含端口号，例如 https://192.168.1.100:8089</span>
+        </div>
+        <div class="form-group">
+            <label class="form-label">认证 Token</label>
+            <input type="password" name="splunk_token" class="form-input" placeholder="Bearer Token 或 user:password" value="{{ settings.get('splunk_token', '') }}">
+            <span class="form-hint">支持 Bearer Token 或 用户名:密码 格式</span>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">默认 Index</label>
+                <input type="text" name="splunk_default_index" class="form-input" placeholder="main" value="{{ settings.get('splunk_default_index', 'main') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">SSL 验证</label>
+                <select name="splunk_verify_ssl" class="form-select">
+                    <option value="false" {% if settings.get('splunk_verify_ssl', 'false') == 'false' %}selected{% endif %}>关闭（自签证书）</option>
+                    <option value="true" {% if settings.get('splunk_verify_ssl', '') == 'true' %}selected{% endif %}>开启</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-actions-inline">
+            <button type="button" class="btn btn-outline btn-sm" onclick="testSplunk()">🔗 测试连接</button>
+            <span id="splunk-test-result" class="test-result"></span>
+        </div>
+    </div>
+
+    <!-- AI Configuration -->
+    <div class="section-card">
+        <h2 class="section-card-title">🤖 AI 模型配置</h2>
+        <div class="form-group">
+            <label class="form-label">API Key</label>
+            <input type="password" name="ai_api_key" class="form-input" placeholder="sk-xxxxxxxxxxxxxxxx" value="{{ settings.get('ai_api_key', '') }}">
+            <span class="form-hint">OpenAI 兼容格式的 API Key，支持百炼、OpenAI、DeepSeek 等</span>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">API Base URL</label>
+                <input type="text" name="ai_base_url" class="form-input" value="{{ settings.get('ai_base_url', 'https://dashscope.aliyuncs.com/compatible-mode/v1') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">模型名称</label>
+                <input type="text" name="ai_model" class="form-input" placeholder="例如 qwen-max, gpt-4o, deepseek-chat" value="{{ settings.get('ai_model', 'qwen3.7-max') }}">
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Limits -->
+    <div class="section-card">
+        <h2 class="section-card-title">🔒 查询限制</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">默认时间范围</label>
+                <select name="default_time_range" class="form-select">
+                    <option value="1h" {% if settings.get('default_time_range', '') == '1h' %}selected{% endif %}>最近 1 小时</option>
+                    <option value="6h" {% if settings.get('default_time_range', '') == '6h' %}selected{% endif %}>最近 6 小时</option>
+                    <option value="24h" {% if settings.get('default_time_range', '') == '24h' %}selected{% endif %}>最近 24 小时</option>
+                    <option value="7d" {% if settings.get('default_time_range', '7d') == '7d' %}selected{% endif %}>最近 7 天</option>
+                    <option value="30d" {% if settings.get('default_time_range', '') == '30d' %}selected{% endif %}>最近 30 天</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">最大结果数</label>
+                <input type="number" name="max_results" class="form-input" value="{{ settings.get('max_results', '1000') }}" min="100" max="10000">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">最大查询时间（秒）</label>
+                <input type="number" name="max_search_seconds" class="form-input" value="{{ settings.get('max_search_seconds', '86400') }}" min="60" max="86400">
+            </div>
+            <div class="form-group">
+                <label class="form-label">SPL 禁止命令（逗号分隔）</label>
+                <input type="text" name="spl_blacklist" class="form-input" value="{{ settings.get('spl_blacklist', 'delete,outputlookup,collect,map,sendemail,scrub,archive') }}">
+                <span class="form-hint">这些命令在生成的SPL中会被自动过滤</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-large">💾 保存设置</button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function testSplunk() {
+    const resultEl = document.getElementById('splunk-test-result');
+    resultEl.textContent = '测试中...';
+    resultEl.className = 'test-result';
+
+    const data = {
+        splunk_url: document.querySelector('[name="splunk_url"]').value,
+        splunk_token: document.querySelector('[name="splunk_token"]').value,
+        splunk_verify_ssl: document.querySelector('[name="splunk_verify_ssl"]').value === 'true',
+    };
+
+    fetch('/api/splunk/test', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data),
+    })
+    .then(r => r.json())
+    .then(data => {
+        resultEl.textContent = data.message;
+        resultEl.className = 'test-result ' + (data.success ? 'test-success' : 'test-fail');
+    })
+    .catch(err => {
+        resultEl.textContent = '请求失败: ' + err;
+        resultEl.className = 'test-result test-fail';
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}THagent - 威胁狩猎{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{{ url_for('projects.index') }}">
+                <span class="brand-icon">🛡️</span>
+                <span class="brand-text">THagent</span>
+            </a>
+        </div>
+        <div class="nav-links">
+            <a href="{{ url_for('projects.index') }}" class="nav-link {% if request.endpoint == 'projects.index' %}active{% endif %}">
+                📋 项目列表
+            </a>
+            <a href="{{ url_for('hunting.new_hunt') }}" class="nav-link {% if request.endpoint == 'hunting.new_hunt' %}active{% endif %}">
+                🎯 新建狩猎
+            </a>
+            <a href="{{ url_for('settings.settings_page') }}" class="nav-link {% if request.endpoint == 'settings.settings_page' %}active{% endif %}">
+                ⚙️ 系统设置
+            </a>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+                {{ message }}
+                <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

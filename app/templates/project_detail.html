@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.title }} - THagent{% endblock %}
+
+{% block content %}
+<div class="detail-header">
+    <div class="detail-header-left">
+        <a href="{{ url_for('projects.index') }}" class="back-link">← 返回列表</a>
+        <h1>{{ project.title }}</h1>
+        <div class="detail-meta">
+            <span class="meta-chip">🔑 {{ project.keywords }}</span>
+            <span class="meta-chip">⏱️ {{ project.time_range }}</span>
+            <span class="meta-chip">📁 {{ project.splunk_index }}</span>
+            <span class="meta-chip">
+                {% if project.spl_mode == 'manual' %}👤 人工确认{% else %}⚡ 自动执行{% endif %}
+            </span>
+            <span class="status-badge status-{{ project.status }}" id="project-status">
+                {% if project.status == 'created' %}待执行
+                {% elif project.status == 'running' %}<span class="pulse"></span>执行中
+                {% elif project.status == 'waiting_approval' %}⏳ 等待审批SPL
+                {% elif project.status == 'stopped' %}⏹️ 已停止
+                {% elif project.status == 'completed' %}已完成
+                {% elif project.status == 'failed' %}失败
+                {% endif %}
+            </span>
+        </div>
+        {% if project.error_message %}
+        <div class="error-banner">{{ project.error_message }}</div>
+        {% endif %}
+    </div>
+    <div class="detail-header-right">
+        <div class="detail-actions">
+            {% if project.status in ('running', 'waiting_approval') %}
+            <button type="button" class="btn btn-outline btn-sm" onclick="stopProject()">⏹️ 停止</button>
+            {% endif %}
+            {% if project.status in ('completed', 'failed', 'stopped') %}
+            <button type="button" class="btn btn-outline btn-sm" onclick="restartProject()">🔄 重新开始</button>
+            {% endif %}
+            <form action="{{ url_for('projects.delete_project', project_id=project.id) }}" method="POST" onsubmit="return confirm('确认删除此项目？')" style="display:inline">
+                <button type="submit" class="btn btn-danger btn-sm">🗑️ 删除</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="detail-layout">
+    <!-- Left: Timeline -->
+    <div class="detail-main">
+        <div class="section-card">
+            <h2 class="section-card-title">🤖 Agent 执行轨迹</h2>
+            <div class="timeline" id="timeline">
+                {% for step in project.steps %}
+                <div class="timeline-item" data-step-id="{{ step.id }}" data-status="{{ step.status }}">
+                    <div class="timeline-marker status-{{ step.status }}">
+                        <span>{{ step.icon }}</span>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-header" onclick="toggleStepDetail({{ step.id }})">
+                            <span class="timeline-step-name">{{ step.display_name }}</span>
+                            <span class="status-tag status-{{ step.status }}">
+                                {% if step.status == 'running' %}<span class="spinner"></span>执行中
+                                {% elif step.status == 'success' %}✅ 成功
+                                {% elif step.status == 'failed' %}❌ 失败
+                                {% elif step.status == 'skipped' %}⏭️ 跳过
+                                {% endif %}
+                            </span>
+                            {% if step.detail %}
+                            <span class="timeline-detail">{{ step.detail }}</span>
+                            {% endif %}
+                            <span class="timeline-toggle">▼</span>
+                        </div>
+                        <div class="timeline-detail-panel" id="step-panel-{{ step.id }}" style="display:none;">
+                            <div class="panel-loading">加载中...</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if project.status == 'created' %}
+                <div class="timeline-item" data-status="waiting">
+                    <div class="timeline-marker status-waiting"><span>⏳</span></div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <span class="timeline-step-name">等待开始...</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- SPL Queries Section -->
+        <div class="section-card" id="spl-section" style="{% if not project.spl_queries %}display:none{% endif %}">
+            <h2 class="section-card-title">⚙️ SPL 查询</h2>
+            <div class="spl-controls" id="spl-controls" style="{% if project.spl_mode != 'manual' or project.status not in ('running', 'waiting_approval') %}display:none{% endif %}">
+                <button class="btn btn-primary btn-sm" onclick="approveSelectedSPL()">✅ 执行已选中的查询</button>
+                <button class="btn btn-outline btn-sm" onclick="selectAllSPL(true)">全选</button>
+                <button class="btn btn-outline btn-sm" onclick="selectAllSPL(false)">取消全选</button>
+            </div>
+            <div class="spl-list" id="spl-list">
+                {% for q in project.spl_queries %}
+                <div class="spl-item" data-spl-id="{{ q.id }}">
+                    <div class="spl-item-header">
+                        {% if project.spl_mode == 'manual' and q.status == 'pending' %}
+                        <input type="checkbox" class="spl-checkbox" data-spl-id="{{ q.id }}" checked>
+                        {% endif %}
+                        <span class="spl-purpose">{{ q.purpose }}</span>
+                        <span class="status-tag status-{{ q.status }}">
+                            {% if q.status == 'pending' %}待确认
+                            {% elif q.status == 'approved' %}已批准
+                            {% elif q.status == 'rejected' %}已拒绝
+                            {% elif q.status == 'completed' %}完成 ({{ q.result_count }}条)
+                            {% elif q.status == 'failed' %}失败
+                            {% elif q.status == 'skipped' %}跳过
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="spl-code">
+                        <pre><code>{{ q.spl }}</code></pre>
+                    </div>
+                    <div class="spl-meta">
+                        {% if q.data_source %}<span>数据源: {{ q.data_source }}</span>{% endif %}
+                        {% if q.risk_note %}<span>⚠️ {{ q.risk_note }}</span>{% endif %}
+                    </div>
+                    {% if q.result_count > 0 and q.result_summary %}
+                    <div class="spl-results">
+                        <span class="results-count">📊 {{ q.result_count }} 条结果</span>
+                    </div>
+                    {% endif %}
+                    {% if q.error_message %}
+                    <div class="spl-error">{{ q.error_message }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- IOC Section -->
+        <div class="section-card" id="ioc-section" style="{% if not project.iocs %}display:none{% endif %}">
+            <h2 class="section-card-title">🧬 威胁指标 (IOC)</h2>
+            <div class="ioc-table-wrap">
+                <table class="data-table" id="ioc-table">
+                    <thead>
+                        <tr>
+                            <th>类型</th>
+                            <th>值</th>
+                            <th>置信度</th>
+                            <th>描述</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ioc in project.iocs %}
+                        <tr>
+                            <td><span class="ioc-type-tag">{{ ioc.type_display }}</span></td>
+                            <td><code class="ioc-value">{{ ioc.value }}</code></td>
+                            <td><span class="confidence-tag confidence-{{ ioc.confidence }}">{{ ioc.confidence }}</span></td>
+                            <td>{{ ioc.description }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Intel Sources Section -->
+        <div class="section-card" id="sources-section" style="{% if not project.intel_sources %}display:none{% endif %}">
+            <h2 class="section-card-title">📚 情报来源</h2>
+            <div class="source-list" id="source-list">
+                {% for src in project.intel_sources %}
+                <div class="source-item">
+                    <div class="source-title">
+                        {% if src.url %}
+                        <a href="{{ src.url }}" target="_blank" rel="noopener">{{ src.title or '未命名来源' }}</a>
+                        {% else %}
+                        {{ src.title or '未命名来源' }}
+                        {% endif %}
+                    </div>
+                    <div class="source-summary">{{ src.summary }}</div>
+                    <div class="source-meta">
+                        <span class="source-type-tag">{{ src.source_type }}</span>
+                        {% if src.url %}<span class="source-url">{{ src.url }}</span>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Report -->
+    <div class="detail-sidebar">
+        <div class="section-card" id="report-section">
+            <h2 class="section-card-title">
+                📋 狩猎报告
+                {% if project.report and project.report.content %}
+                <a href="{{ url_for('projects.export_report', project_id=project.id) }}" class="btn btn-outline btn-sm" title="导出 Markdown 报告">📥 导出</a>
+                {% endif %}
+            </h2>
+            <div class="report-content" id="report-content">
+                {% if project.report and project.report.content %}
+                <div class="markdown-body">{{ project.report.content }}</div>
+                {% else %}
+                <div class="report-placeholder">
+                    {% if project.status == 'running' %}
+                    <span class="spinner"></span> 报告生成中...
+                    {% elif project.status == 'waiting_approval' %}
+                    ⏳ 请先审批 SPL 查询后继续
+                    {% elif project.status == 'completed' %}
+                    报告加载中...
+                    {% else %}
+                    报告将在狩猎完成后生成
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PROJECT_ID = {{ project.id }};
+const INITIAL_STATUS = "{{ project.status }}";
+</script>
+{% endblock %}
