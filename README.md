@@ -4,6 +4,11 @@
 
 基于 Splunk 的 AI 威胁狩猎代理，兼容 OpenAI 接口格式的大模型，自动搜索威胁情报、提取 IOC/TTP、生成并执行 SPL 查询、生成狩猎报告。
 
+<img width="1471" height="854" alt="image" src="https://github.com/user-attachments/assets/a5fe767e-97ed-49c8-b491-59e6c8730213" />
+<img width="829" height="854" alt="image" src="https://github.com/user-attachments/assets/442998b5-0286-4948-82a6-d25b6f591580" />
+<img width="795" height="854" alt="image" src="https://github.com/user-attachments/assets/2988101a-36d7-4a4e-b59f-38fcd11764a0" />
+
+
 ## 功能
 
 - 🎯 **智能狩猎**：支持指定关键词狩猎和自由狩猎模式（AI 自动选择热门威胁）
