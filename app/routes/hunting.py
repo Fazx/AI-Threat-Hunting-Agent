@@ -24,12 +24,12 @@ def create_hunt():
     splunk_index = request.form.get("splunk_index", "").strip() or AppConfig.splunk_default_index()
 
     if mode == "keyword" and not keywords:
-        flash("请输入狩猎关键词", "error")
+        flash("请输入狩猎关键词 / Please enter hunting keywords", "error")
         return redirect(url_for("hunting.new_hunt"))
 
     # Generate title
     if mode == "random":
-        title = "自由狩猎"
+        title = "自由狩猎 / Free Roam"
         keywords = "random hunt"
     else:
         title = keywords[:80]
@@ -49,9 +49,9 @@ def create_hunt():
     # Check AI config
     if not AppConfig.ai_api_key():
         project.status = "failed"
-        project.error_message = "AI API Key 未配置，请在系统设置中配置 API Key"
+        project.error_message = "AI API Key 未配置，请在系统设置中配置 / AI API Key not configured, please set it in Settings"
         db.session.commit()
-        flash("AI API Key 未配置，请先在系统设置中配置", "error")
+        flash("AI API Key 未配置，请先在系统设置中配置 / AI API Key not configured", "error")
         return redirect(url_for("projects.project_detail", project_id=project.id))
 
     # Start pipeline in background
@@ -162,7 +162,7 @@ def approve_spl(project_id):
     print(f"[APPROVE] received approved_ids={approved_ids} (type={type(approved_ids).__name__})")
 
     if not approved_ids:
-        return jsonify({"error": "未选择任何查询"}), 400
+        return jsonify({"error": "未选择任何查询 / No queries selected"}), 400
 
     # Mark approved queries
     for q in SPLQuery.query.filter_by(project_id=project_id).all():
@@ -178,7 +178,7 @@ def approve_spl(project_id):
     print(f"[APPROVE] starting run_spl_execution_async with approved_ids={approved_ids}")
     run_spl_execution_async(project.id, current_app._get_current_object(), approved_ids)
 
-    return jsonify({"success": True, "message": "已批准并开始执行"})
+    return jsonify({"success": True, "message": "已批准并开始执行 / Approved and executing"})
 
 
 @hunting_bp.route("/api/project/<int:project_id>/stop", methods=["POST"])
@@ -186,16 +186,16 @@ def stop_project(project_id):
     """Stop a running pipeline."""
     project = Project.query.get_or_404(project_id)
     if project.status not in ("running", "waiting_approval"):
-        return jsonify({"error": "项目当前状态不允许停止"}), 400
+        return jsonify({"error": "项目当前状态不允许停止 / Current project status does not allow stopping"}), 400
 
     stopped = request_stop(project_id)
     if not stopped:
         # No running pipeline found, force status change
         project.status = "stopped"
-        project.error_message = "用户手动停止"
+        project.error_message = "用户手动停止 / Manually stopped by user"
         db.session.commit()
 
-    return jsonify({"success": True, "message": "已发送停止信号"})
+    return jsonify({"success": True, "message": "已发送停止信号 / Stop signal sent"})
 
 
 @hunting_bp.route("/api/project/<int:project_id>/restart", methods=["POST"])
@@ -222,7 +222,7 @@ def restart_project(project_id):
     # Re-run pipeline
     run_pipeline_async(project.id, current_app._get_current_object())
 
-    return jsonify({"success": True, "message": "已重新开始执行"})
+    return jsonify({"success": True, "message": "已重新开始执行 / Restarted"})
 
 
 @hunting_bp.route("/api/project/<int:project_id>/iocs")

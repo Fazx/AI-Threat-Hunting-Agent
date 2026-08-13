@@ -55,13 +55,13 @@ class AgentStep(db.Model):
     @property
     def display_name(self):
         names = {
-            "Planning": "任务理解",
-            "WebSearch": "情报搜索",
-            "IOCExtraction": "IOC/TTP 提取",
-            "SPLGeneration": "SPL 生成",
-            "SplunkSearch": "Splunk 搜索",
-            "ResultAnalysis": "结果分析",
-            "Report": "报告生成",
+            "Planning": "任务理解 / Planning",
+            "WebSearch": "情报搜索 / Intel Search",
+            "IOCExtraction": "IOC/TTP 提取 / IOC/TTP Extraction",
+            "SPLGeneration": "SPL 生成 / SPL Generation",
+            "SplunkSearch": "Splunk 搜索 / Splunk Search",
+            "ResultAnalysis": "结果分析 / Result Analysis",
+            "Report": "报告生成 / Report",
         }
         return names.get(self.step_name, self.step_name)
 
@@ -95,17 +95,17 @@ class IOC(db.Model):
     @property
     def type_display(self):
         names = {
-            "ip": "IP 地址",
-            "domain": "域名",
+            "ip": "IP 地址 / IP",
+            "domain": "域名 / Domain",
             "url": "URL",
-            "hash": "文件哈希",
-            "email": "邮箱",
+            "hash": "文件哈希 / File Hash",
+            "email": "邮箱 / Email",
             "useragent": "User-Agent",
-            "registry": "注册表路径",
-            "filepath": "文件路径",
-            "process": "进程名",
-            "cmdline": "命令行模式",
-            "technique": "ATT&CK 技术",
+            "registry": "注册表 / Registry",
+            "filepath": "文件路径 / File Path",
+            "process": "进程名 / Process",
+            "cmdline": "命令行 / Command Line",
+            "technique": "ATT&CK 技术 / ATT&CK Technique",
         }
         return names.get(self.ioc_type, self.ioc_type)
 

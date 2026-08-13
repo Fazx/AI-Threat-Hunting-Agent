@@ -72,12 +72,12 @@ if (typeof PROJECT_ID !== 'undefined') {
         if (!el) return;
 
         const labels = {
-            created: '待执行',
-            running: '<span class="pulse"></span>执行中',
-            waiting_approval: '⏳ 等待审批',
-            stopped: '⏹️ 已停止',
-            completed: '已完成',
-            failed: '失败'
+            created: t('status.created'),
+            running: '<span class="pulse"></span>' + t('status.running'),
+            waiting_approval: t('status.waiting_approval'),
+            stopped: t('status.stopped'),
+            completed: t('status.completed'),
+            failed: t('status.failed')
         };
 
         el.className = `status-badge status-${status}`;
@@ -123,7 +123,7 @@ if (typeof PROJECT_ID !== 'undefined') {
                             <span class="timeline-toggle">▼</span>
                         </div>
                         <div class="timeline-detail-panel" id="step-panel-${step.id}" style="display:none;">
-                            <div class="panel-loading">加载中...</div>
+                            <div class="panel-loading">${t('js.loading')}</div>
                         </div>
                     </div>
                 `;
@@ -138,10 +138,10 @@ if (typeof PROJECT_ID !== 'undefined') {
             const statusTag = item.querySelector('.status-tag');
             statusTag.className = `status-tag status-${step.status}`;
             const statusLabels = {
-                running: '<span class="spinner"></span>执行中',
-                success: '✅ 成功',
-                failed: '❌ 失败',
-                skipped: '⏭️ 跳过'
+                running: '<span class="spinner"></span>' + t('step_status.running'),
+                success: t('step_status.success'),
+                failed: t('step_status.failed'),
+                skipped: t('step_status.skipped')
             };
             statusTag.innerHTML = statusLabels[step.status] || '';
 
@@ -179,12 +179,12 @@ if (typeof PROJECT_ID !== 'undefined') {
                     list.innerHTML = '';
                     data.queries.forEach(q => {
                         const statusLabels = {
-                            pending: '待确认',
-                            approved: '已批准',
-                            rejected: '已拒绝',
-                            completed: `完成 (${q.result_count}条)`,
-                            failed: '失败',
-                            skipped: '跳过'
+                            pending: t('spl.status.pending'),
+                            approved: t('spl.status.approved'),
+                            rejected: t('spl.status.rejected'),
+                            completed: `${t('spl.status.completed')} (${q.result_count} ${t('spl.results_count')})`,
+                            failed: t('spl.status.failed'),
+                            skipped: t('spl.status.skipped')
                         };
 
                         const item = document.createElement('div');
@@ -198,7 +198,7 @@ if (typeof PROJECT_ID !== 'undefined') {
 
                         let resultsHtml = '';
                         if (q.result_count > 0) {
-                            resultsHtml = `<div class="spl-results"><span class="results-count">📊 ${q.result_count} 条结果</span></div>`;
+                            resultsHtml = `<div class="spl-results"><span class="results-count">📊 ${q.result_count} ${t('spl.results_count')}</span></div>`;
                         }
 
                         let errorHtml = '';
@@ -214,7 +214,7 @@ if (typeof PROJECT_ID !== 'undefined') {
                             </div>
                             <div class="spl-code"><pre><code>${escapeHtml(q.spl)}</code></pre></div>
                             <div class="spl-meta">
-                                ${q.data_source ? `<span>数据源: ${escapeHtml(q.data_source)}</span>` : ''}
+                                ${q.data_source ? `<span>${t('spl.data_source')}: ${escapeHtml(q.data_source)}</span>` : ''}
                                 ${q.risk_note ? `<span>⚠️ ${escapeHtml(q.risk_note)}</span>` : ''}
                             </div>
                             ${resultsHtml}
@@ -276,7 +276,7 @@ if (typeof PROJECT_ID !== 'undefined') {
                         item.className = 'source-item';
                         item.innerHTML = `
                             <div class="source-title">
-                                ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(src.title || '未命名来源')}</a>` : escapeHtml(src.title || '未命名来源')}
+                                ${src.url ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener">${escapeHtml(src.title || t('sources.unnamed'))}</a>` : escapeHtml(src.title || t('sources.unnamed'))}
                             </div>
                             <div class="source-summary">${escapeHtml(src.summary)}</div>
                             <div class="source-meta">
@@ -323,7 +323,7 @@ function renderStepPanel(panel, data) {
     const prompts = data.input_data && data.input_data.prompts;
     if (prompts && prompts.length > 0) {
         html += `<div class="panel-section">
-            <div class="panel-section-title" onclick="togglePanelSection(this)">📝 提示词 <span class="panel-toggle-icon">▶</span></div>
+            <div class="panel-section-title" onclick="togglePanelSection(this)">${t('js.panel.prompts')} <span class="panel-toggle-icon">▶</span></div>
             <div class="panel-collapsible" style="display:none">`;
         prompts.forEach(function(m) {
             html += `<div class="prompt-block"><div class="prompt-role">${escapeHtml(m.role)}</div><div class="prompt-text">${escapeHtml(m.content)}</div></div>`;
@@ -335,7 +335,7 @@ function renderStepPanel(panel, data) {
     const reasoning = data.output_data && data.output_data.reasoning;
     if (reasoning) {
         html += `<div class="panel-section">
-            <div class="panel-section-title" onclick="togglePanelSection(this)">🧠 思考过程 <span class="panel-toggle-icon">▶</span></div>
+            <div class="panel-section-title" onclick="togglePanelSection(this)">${t('js.panel.reasoning')} <span class="panel-toggle-icon">▶</span></div>
             <div class="panel-collapsible" style="display:none"><div class="thinking-block">${escapeHtml(reasoning)}</div></div>
         </div>`;
     }
@@ -350,7 +350,7 @@ function renderStepPanel(panel, data) {
     const inputClean = Object.assign({}, data.input_data || {});
     delete inputClean.prompts;
     if (Object.keys(inputClean).length > 0) {
-        html += `<div class="panel-section"><div class="panel-section-title">输入</div><div class="panel-json">${escapeHtml(JSON.stringify(inputClean, null, 2))}</div></div>`;
+        html += `<div class="panel-section"><div class="panel-section-title">${t('js.panel.input')}</div><div class="panel-json">${escapeHtml(JSON.stringify(inputClean, null, 2))}</div></div>`;
     }
 
     // -- Output (without reasoning/usage) --
@@ -358,12 +358,12 @@ function renderStepPanel(panel, data) {
     delete outputClean.reasoning;
     delete outputClean.usage;
     if (Object.keys(outputClean).length > 0) {
-        html += `<div class="panel-section"><div class="panel-section-title">输出</div><div class="panel-json">${escapeHtml(JSON.stringify(outputClean, null, 2))}</div></div>`;
+        html += `<div class="panel-section"><div class="panel-section-title">${t('js.panel.output')}</div><div class="panel-json">${escapeHtml(JSON.stringify(outputClean, null, 2))}</div></div>`;
     }
 
     // -- Detail --
     if (data.detail) {
-        html += `<div class="panel-section"><div class="panel-section-title">详情</div><p>${escapeHtml(data.detail)}</p></div>`;
+        html += `<div class="panel-section"><div class="panel-section-title">${t('js.panel.detail')}</div><p>${escapeHtml(data.detail)}</p></div>`;
     }
 
     panel.innerHTML = html;
@@ -386,7 +386,7 @@ function approveSelectedSPL() {
     const approvedIds = Array.from(checkboxes).map(cb => parseInt(cb.dataset.splId));
 
     if (approvedIds.length === 0) {
-        alert('请至少选择一条查询');
+        alert(t('js.spl.alert_no_select'));
         return;
     }
 
@@ -405,7 +405,7 @@ function approveSelectedSPL() {
                 // Reload SPL after delay
                 setTimeout(loadSPLData, 1000);
             } else {
-                alert(data.error || '操作失败');
+                alert(data.error || t('js.spl.op_failed'));
             }
         });
 }
@@ -417,27 +417,27 @@ function selectAllSPL(checked) {
 }
 
 function stopProject() {
-    if (!confirm('确定要停止当前执行吗？')) return;
+    if (!confirm(t('js.stop_confirm'))) return;
     fetch(`/api/project/${PROJECT_ID}/stop`, { method: 'POST' })
         .then(r => r.json())
         .then(data => {
             if (data.success) {
                 startPolling();
             } else {
-                alert(data.error || '操作失败');
+                alert(data.error || t('js.spl.op_failed'));
             }
         });
 }
 
 function restartProject() {
-    if (!confirm('确定要重新开始吗？当前所有结果将被清除。')) return;
+    if (!confirm(t('js.restart_confirm'))) return;
     fetch(`/api/project/${PROJECT_ID}/restart`, { method: 'POST' })
         .then(r => r.json())
         .then(data => {
             if (data.success) {
                 location.reload();
             } else {
-                alert(data.error || '操作失败');
+                alert(data.error || t('js.spl.op_failed'));
             }
         });
 }

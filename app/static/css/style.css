@@ -119,6 +119,25 @@ code {
     font-weight: 600;
 }
 
+.lang-toggle {
+    margin-left: 8px;
+    padding: 4px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    line-height: 1.4;
+}
+.lang-toggle:hover {
+    background: var(--accent-blue-light);
+    color: var(--accent-blue);
+    border-color: var(--accent-blue);
+}
+
 /* --- Container --- */
 .container {
     max-width: 1400px;

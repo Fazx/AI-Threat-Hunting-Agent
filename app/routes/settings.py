@@ -47,7 +47,7 @@ def save_settings():
             continue
         Setting.set(key, value)
 
-    flash("设置已保存", "success")
+    flash("设置已保存 / Settings saved", "success")
     return redirect(url_for("settings.settings_page"))
 
 
@@ -66,9 +66,9 @@ def test_splunk():
 
     client = SplunkClient()
     if not client.is_configured():
-        return jsonify({"success": False, "message": "Splunk 连接信息未配置"})
+        return jsonify({"success": False, "message": "Splunk 连接信息未配置 / Splunk connection not configured"})
 
     ok, info = client.test_connection()
     return jsonify(
-        {"success": ok, "message": f"连接成功：{info}" if ok else f"连接失败：{info}"}
+        {"success": ok, "message": f"连接成功 / Connected: {info}" if ok else f"连接失败 / Failed: {info}"}
     )

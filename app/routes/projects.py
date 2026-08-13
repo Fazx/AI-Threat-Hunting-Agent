@@ -27,7 +27,7 @@ def delete_project(project_id):
     project = Project.query.get_or_404(project_id)
     db.session.delete(project)
     db.session.commit()
-    flash("项目已删除", "success")
+    flash("项目已删除 / Project deleted", "success")
     return redirect(url_for("projects.index"))
 
 
@@ -37,7 +37,7 @@ def export_report(project_id):
     project = Project.query.get_or_404(project_id)
 
     if not project.report or not project.report.content:
-        flash("暂无报告可导出", "warning")
+        flash("暂无报告可导出 / No report available to export", "warning")
         return redirect(url_for("projects.project_detail", project_id=project_id))
 
     # Generate filename with project title and date

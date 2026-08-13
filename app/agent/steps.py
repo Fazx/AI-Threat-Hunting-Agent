@@ -69,7 +69,7 @@ def step_planning(project, ai_client):
 
     return {
         "plan": result["data"],
-        "detail": f"已分析关键词，识别为 {result['data'].get('threat_type', '未知')} 类型威胁",
+        "detail": f"已分析关键词，识别为 {result['data'].get('threat_type', '未知')} 类型威胁 / Keywords analyzed, identified as {result['data'].get('threat_type', 'unknown')} threat",
         **_ai_meta(result),
     }
 
@@ -191,7 +191,7 @@ def step_web_search(project, ai_client, plan):
     if not combined_intelligence.strip():
         combined_intelligence = "搜索未返回与该威胁相关的具体IOC数据"
 
-    detail = f"情报搜索完成，已提取IOC数据"
+    detail = f"情报搜索完成，已提取IOC数据 / Intel search completed, IOC data extracted"
 
     return {
         "sources": [],  # URLs from DashScope are unreliable, skip them
@@ -276,7 +276,7 @@ def step_ioc_extraction(project, ai_client, plan, intel):
         "iocs": iocs,
         "ttps": ttps,
         "behaviors": behaviors,
-        "detail": f"提取完成：{len(iocs)} 个 IOC，{len(ttps)} 个 TTP",
+        "detail": f"提取完成：{len(iocs)} 个 IOC，{len(ttps)} 个 TTP / Extracted: {len(iocs)} IOCs, {len(ttps)} TTPs",
         **_ai_meta(result),
     }
 
@@ -375,7 +375,7 @@ Splunk Index：{index}
         "queries": safe_queries,
         "total_generated": len(queries),
         "total_safe": len(safe_queries),
-        "detail": f"生成 {len(queries)} 条 SPL，其中 {len(safe_queries)} 条通过安全检查",
+        "detail": f"生成 {len(queries)} 条 SPL，其中 {len(safe_queries)} 条通过安全检查 / Generated {len(queries)} SPL, {len(safe_queries)} passed safety check",
         **_ai_meta(result),
     }
 
@@ -448,7 +448,7 @@ def step_spl_execution(project, spl_data, splunk_client, approved_spl_ids=None):
         "results": results,
         "total_executed": total_executed,
         "hit_count": hit_count,
-        "detail": f"执行 {total_executed} 条查询，{hit_count} 条发现匹配结果",
+        "detail": f"执行 {total_executed} 条查询，{hit_count} 条发现匹配结果 / Executed {total_executed} queries, {hit_count} with matches",
     }
 
 
@@ -472,7 +472,7 @@ def step_result_analysis(project, ai_client, plan, ioc_data, spl_results):
                 "total_hits": 0,
                 "coverage_assessment": "查询覆盖了可用的数据源，但未发现匹配事件。建议扩大时间窗口或补充更多数据源进行深入排查。",
             },
-            "detail": f"分析完成：0 个发现（{executed} 条查询均无命中），风险等级 low",
+            "detail": f"分析完成：0 个发现（{executed} 条查询均无命中），风险等级 low / Analysis done: 0 findings ({executed} queries, no hits), risk level low",
             "_prompts": [],
             "_reasoning": "",
             "_raw_response": "",
@@ -552,7 +552,7 @@ def step_result_analysis(project, ai_client, plan, ioc_data, spl_results):
 
     return {
         "analysis": result["data"],
-        "detail": f"分析完成：{len(result['data'].get('findings', []))} 个发现，风险等级 {result['data'].get('risk_level', 'unknown')}",
+        "detail": f"分析完成：{len(result['data'].get('findings', []))} 个发现，风险等级 {result['data'].get('risk_level', 'unknown')} / Analysis done: {len(result['data'].get('findings', []))} findings, risk level {result['data'].get('risk_level', 'unknown')}",
         **_ai_meta(result),
     }
 
@@ -639,6 +639,6 @@ def step_report_generation(project, ai_client, plan, intel, ioc_data, spl_data, 
 
     return {
         "report": result["content"],
-        "detail": "报告生成完成",
+        "detail": "报告生成完成 / Report generated",
         **_ai_meta(result),
     }

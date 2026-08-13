@@ -61,7 +61,7 @@ class SplunkClient:
             (success: bool, sid_or_error: str)
         """
         if not self.is_configured():
-            return False, "Splunk 未配置：请在系统设置中配置 Splunk 连接信息"
+            return False, "Splunk 未配置 / Splunk not configured"
 
         # Splunk REST API requires 'search' command prefix
         search = spl
@@ -84,7 +84,7 @@ class SplunkClient:
                 sid = result.get("sid", "")
                 if sid:
                     return True, sid
-                return False, "未返回 SID"
+                return False, "未返回 SID / No SID returned"
             return False, f"HTTP {resp.status_code}: {resp.text[:300]}"
         except Exception as e:
             return False, str(e)
@@ -119,7 +119,7 @@ class SplunkClient:
             except Exception as e:
                 return False, str(e)
             time.sleep(poll_interval)
-        return False, "查询超时"
+        return False, "查询超时 / Query timed out"
 
     def get_results(self, sid, count=None):
         """

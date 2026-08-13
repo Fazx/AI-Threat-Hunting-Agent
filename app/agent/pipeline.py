@@ -146,7 +146,7 @@ class HuntingPipeline:
 
             except Exception as e:
                 agent_step.status = "failed"
-                agent_step.detail = f"错误: {str(e)}"
+                agent_step.detail = f"错误 / Error: {str(e)}"
                 agent_step.output_data = json.dumps(
                     {"error": str(e), "traceback": traceback.format_exc()},
                     ensure_ascii=False,
@@ -484,7 +484,7 @@ def run_spl_execution_async(project_id, app, approved_spl_ids):
                     db.session.commit()
                 except Exception as e:
                     agent_step.status = "failed"
-                    agent_step.detail = f"错误: {str(e)}"
+                    agent_step.detail = f"错误 / Error: {str(e)}"
                     agent_step.output_data = json.dumps(
                         {"error": str(e), "traceback": traceback.format_exc()},
                         ensure_ascii=False,
